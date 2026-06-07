@@ -356,13 +356,25 @@ export default function Home() {
             transition={{ duration: 0.9, delay: 0.75 }}
             className="text-xl md:text-2xl font-serif italic text-gray-500 tracking-[0.15em] mb-4"
           >
-            Where Every Bite Tells a Story
+            <strong>Where Every Bite Tells a Story</strong>
           </motion.p>
+
+          {/* Inspiring quote */}
+          <motion.blockquote
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.95 }}
+            className="max-w-2xl mx-auto mb-6"
+          >
+            <p className="text-base md:text-lg text-gray-600 font-serif italic leading-relaxed">
+              "Food is our common ground, a universal experience — at Avora, we turn every meal into a memory that lingers long after the last bite."
+            </p>
+          </motion.blockquote>
 
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1 }}
+            transition={{ duration: 0.8, delay: 1.1 }}
             className="text-sm font-bold tracking-[0.35em] uppercase text-primary mb-12"
           >
             Premium Indian Restaurant · Hyderabad
@@ -441,7 +453,7 @@ export default function Home() {
             >
               <p className="section-label mb-4">Our Philosophy</p>
               <h2 className="font-serif text-4xl md:text-5xl mb-8 leading-tight text-gray-900">
-                Bringing Royal Indian Cuisine to Visakhapatnam.
+                Bringing Royal Indian Cuisine to Hyderabad.
               </h2>
               <p className="text-gray-600 leading-relaxed mb-6 text-lg">
                 At AVORA, we believe that fine dining is not just about the food — it is about the experience, the ambiance, and the stories woven into every recipe.
@@ -453,7 +465,7 @@ export default function Home() {
                 {[
                   { icon: <Star size={20} className="text-primary" />, label: "Premium Ingredients" },
                   { icon: <Clock size={20} className="text-primary" />, label: "Slow Cooked" },
-                  { icon: <MapPin size={20} className="text-primary" />, label: "Visakhapatnam" },
+                  { icon: <MapPin size={20} className="text-primary" />, label: "Hyderabad" },
                 ].map((item, i) => (
                   <div key={i} className="flex flex-col items-center gap-2 p-4 bg-orange-50 rounded-2xl text-center">
                     {item.icon}
@@ -580,7 +592,7 @@ export default function Home() {
             <div className="text-center mb-14">
               <p className="section-label mb-4">Book Your Experience</p>
               <h2 className="font-serif text-4xl md:text-5xl text-gray-900 mb-4">Reserve Your Table</h2>
-              <p className="text-gray-500">Experience the finest Indian cuisine in Visakhapatnam.</p>
+              <p className="text-gray-500">Experience the finest Indian cuisine in Hyderabad.</p>
             </div>
 
             <div className="bg-[#fdf8f3] rounded-3xl p-8 md:p-14 shadow-xl border border-orange-100">
@@ -607,7 +619,7 @@ export default function Home() {
                       {[
                         { name: "name" as const, label: "Full Name", placeholder: "Your Full Name", type: "text" },
                         { name: "email" as const, label: "Email Address", placeholder: "you@example.com", type: "email" },
-                        { name: "phone" as const, label: "Phone Number", placeholder: "+91 9876543210", type: "tel" },
+                        { name: "phone" as const, label: "Phone Number", placeholder: "Your Phone Number", type: "tel" },
                         { name: "date" as const, label: "Preferred Date", placeholder: "", type: "date" },
                       ].map(({ name, label, placeholder, type }) => (
                         <FormField key={name} control={form.control} name={name} render={({ field }) => (
@@ -712,8 +724,8 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {[
               { icon: <MapPin size={24} />, title: "Location", lines: ["Hyderabad", "Telangana"] },
-              { icon: <Phone size={24} />, title: "Phone", lines: ["+91 9876543210"] },
-              { icon: <Mail size={24} />, title: "Email", lines: ["contact@avora.com"] },
+              { icon: <Phone size={24} />, title: "Phone", lines: ["XXXX"] },
+              { icon: <Mail size={24} />, title: "Email", lines: ["XXXX@GMAIL.COM"] },
             ].map((item, i) => (
               <motion.div
                 key={i}

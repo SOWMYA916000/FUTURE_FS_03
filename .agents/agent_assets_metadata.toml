@@ -60,3 +60,33 @@ id = "5PjAncTm75vt5oBva9W9I"
 uri = "file://artifacts/avora/public/images/dish-fish.png"
 type = "image"
 title = "Fish Curry"
+
+[[generated]]
+id = "W4yRQzeWyOsKSgivUIAvw"
+uri = "file://artifacts/avora/public/images/sweet-rasmalai.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "1rFe_OaMiXwJNJhjCzc_M"
+uri = "file://artifacts/avora/public/images/sweet-gulab.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "raVSsbfQiSnpTe1ODK5it"
+uri = "file://artifacts/avora/public/images/sweet-mango.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "bm_Ny6BzopkP-C1nakT25"
+uri = "file://artifacts/avora/public/images/dish-lamb.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "8Z0BrgW_Eat5mWKw8Yn7A"
+uri = "file://artifacts/avora/public/images/dish-palak.png"
+type = "image"
+title = "generated_image"
