@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Zun1Jk0tk2tYGy0fDQpRQ"
+uri = "file://artifacts/avora/public/images/hero.png"
+type = "image"
+title = "Cinematic warm restaurant interior"
+
+[[generated]]
+id = "mJIbkYc4M3iXEMnNgiETL"
+uri = "file://artifacts/avora/public/images/about.png"
+type = "image"
+title = "Elegant chef fine dining"
+
+[[generated]]
+id = "aUt-0HudKHV7Yr3POLGU5"
+uri = "file://artifacts/avora/public/images/dish-biryani.png"
+type = "image"
+title = "Chicken Biryani"
+
+[[generated]]
+id = "yKwAg7kd4jn0358qcGVBp"
+uri = "file://artifacts/avora/public/images/dish-paneer.png"
+type = "image"
+title = "Paneer Tikka"
+
+[[generated]]
+id = "i4qCNSAndTA48FnZMzqmU"
+uri = "file://artifacts/avora/public/images/dish-prawns.png"
+type = "image"
+title = "Prawns Fry"
+
+[[generated]]
+id = "CdqX0KypLQsbyCVJXXD-5"
+uri = "file://artifacts/avora/public/images/dish-wings.png"
+type = "image"
+title = "Chicken Wings"
+
+[[generated]]
+id = "5_Z095dDwyEkbc3dEsBvH"
+uri = "file://artifacts/avora/public/images/dish-tandoori.png"
+type = "image"
+title = "Tandoori Chicken"
+
+[[generated]]
+id = "GPektUX6I6IEY18d50pJo"
+uri = "file://artifacts/avora/public/images/dish-thali.png"
+type = "image"
+title = "Signature Thali"
+
+[[generated]]
+id = "eauQvT0CG5at2meljpWk2"
+uri = "file://artifacts/avora/public/images/dish-butter.png"
+type = "image"
+title = "Butter Chicken"
+
+[[generated]]
+id = "5PjAncTm75vt5oBva9W9I"
+uri = "file://artifacts/avora/public/images/dish-fish.png"
+type = "image"
+title = "Fish Curry"
