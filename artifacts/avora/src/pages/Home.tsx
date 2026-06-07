@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { MapPin, Phone, Mail, Menu, X, Star, Clock, ChevronDown } from "lucide-react";
+import { MapPin, Phone, Mail, Menu, X, Star, Clock } from "lucide-react";
 import { FaInstagram, FaFacebook, FaTwitter } from "react-icons/fa";
 const logoSrc = "/avora-logo-transparent.png";
 
@@ -118,28 +118,13 @@ const SWEETS = [
     ingredients: "Maida, Fermented batter, Sugar syrup, Saffron, Ghee",
     img: "/images/sweet-gulab.png", tag: "Served Hot"
   },
-  {
-    id: 18, name: "Rasgulla", price: "₹149", caption: "Light as a Cloud",
-    desc: "Pillowy soft chenna dumplings in a light, fragrant sugar syrup. Impossibly airy and delicate — a masterpiece of Bengali confectionery.",
-    ingredients: "Fresh chenna, Sugar, Water, Rose water, Cardamom",
-    img: "/images/sweet-rasmalai.png", tag: "Bengali Classic"
-  },
 ];
 
 const REVIEWS = [
-  { id: 1, name: "Priya Sharma", location: "Visakhapatnam", text: "The Avora Signature Thali was an absolute revelation. Every element was perfectly balanced. This is Visakhapatnam's finest dining experience." },
+  { id: 1, name: "Priya Sharma", location: "Hyderabad", text: "The Avora Signature Thali was an absolute revelation. Every element was perfectly balanced. This is Hyderabad's finest dining experience." },
   { id: 2, name: "Rahul Mehta", location: "Hyderabad", text: "Tandoori Chicken here is unlike anywhere else — smoky, tender, and spiced to perfection. The ambiance is stunning. Will return every month." },
-  { id: 3, name: "Anjali Reddy", location: "Visakhapatnam", text: "We celebrated our anniversary at Avora and it was magical. The staff, the food, the atmosphere — absolutely world-class. Highly recommended." },
-  { id: 4, name: "Vikram Nair", location: "Bangalore", text: "The Mango Apricot Delight dessert alone is worth the visit. Avora has redefined fine dining in Andhra Pradesh." },
-];
-
-const GALLERY = [
-  "/images/gallery-1.png",
-  "/images/gallery-2.png",
-  "/images/gallery-3.png",
-  "/images/gallery-4.png",
-  "/images/gallery-5.png",
-  "/images/about.png",
+  { id: 3, name: "Anjali Reddy", location: "Hyderabad", text: "We celebrated our anniversary at Avora and it was magical. The staff, the food, the atmosphere — absolutely world-class. Highly recommended." },
+  { id: 4, name: "Vikram Nair", location: "Bangalore", text: "The Mango Apricot Delight dessert alone is worth the visit. Avora has redefined fine dining in Hyderabad." },
 ];
 
 const TAG_COLORS: Record<string, string> = {
@@ -225,10 +210,6 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
   const [reservationSuccess, setReservationSuccess] = useState(false);
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  const { scrollY } = useScroll();
-  const heroY = useTransform(scrollY, [0, 600], [0, 160]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -252,7 +233,7 @@ export default function Home() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const navLinks = ["Home", "About", "Menu", "Gallery", "Reservations", "Contact"];
+  const navLinks = ["Home", "About", "Menu", "Reservations", "Contact"];
 
   return (
     <div className="bg-[#fdf8f3] min-h-screen text-gray-900 font-sans selection:bg-primary selection:text-white">
@@ -261,8 +242,8 @@ export default function Home() {
       <nav
         className={`fixed top-0 w-full z-50 transition-all duration-500 ${
           isScrolled
-            ? "bg-white/95 backdrop-blur-md shadow-sm py-3"
-            : "bg-transparent py-5"
+            ? "bg-white/98 backdrop-blur-md shadow-md py-2"
+            : "bg-white/90 backdrop-blur-sm shadow-sm py-3"
         }`}
       >
         <div className="container mx-auto px-6 flex justify-between items-center">
@@ -270,7 +251,7 @@ export default function Home() {
             <img
               src={logoSrc}
               alt="Avora Restaurant"
-              className={`transition-all duration-500 ${isScrolled ? "h-12" : "h-14"}`}
+              className={`transition-all duration-500 ${isScrolled ? "h-11" : "h-13"}`}
             />
           </button>
 
@@ -280,15 +261,23 @@ export default function Home() {
                 key={item}
                 onClick={() => scrollToSection(item.toLowerCase())}
                 data-testid={`nav-link-${item.toLowerCase()}`}
-                className={`transition-colors duration-300 hover:text-primary ${isScrolled ? "text-gray-800" : "text-white"}`}
+                className="text-gray-700 transition-colors duration-300 hover:text-primary"
               >
                 {item}
               </button>
             ))}
           </div>
 
+          <Button
+            onClick={() => scrollToSection("reservations")}
+            size="sm"
+            className="hidden md:flex bg-primary hover:bg-primary/90 text-white rounded-full px-6 font-bold text-xs tracking-widest uppercase shadow-md shadow-orange-200"
+          >
+            Book a Table
+          </Button>
+
           <button
-            className={`md:hidden transition-colors ${isScrolled ? "text-gray-800" : "text-white"}`}
+            className="md:hidden text-gray-800"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             data-testid="nav-mobile-toggle"
           >
@@ -322,42 +311,74 @@ export default function Home() {
       </AnimatePresence>
 
       {/* ── HERO ── */}
-      <section id="hero" ref={heroRef} className="relative h-screen flex items-center justify-center overflow-hidden">
-        <motion.div style={{ y: heroY }} className="absolute inset-0 z-0 scale-110">
-          <img src="/images/hero.png" alt="AVORA" className="w-full h-full object-cover object-center" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
-        </motion.div>
+      <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white pt-20">
+        {/* Decorative background elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full bg-orange-50 opacity-80" />
+          <div className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full bg-orange-50 opacity-60" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full border border-orange-100 opacity-40" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-orange-100 opacity-30" />
+        </div>
 
-        <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
+        <div className="relative z-10 text-center px-6 max-w-5xl mx-auto py-20">
+          {/* Logo — highlighted centrepiece */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="mb-8"
+            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-10 relative inline-block"
           >
-            <img src={logoSrc} alt="Avora Restaurant" className="h-36 md:h-48 mx-auto drop-shadow-2xl" />
+            {/* Glow ring behind logo */}
+            <div className="absolute inset-0 -m-8 rounded-full bg-gradient-radial from-orange-200/60 via-orange-100/20 to-transparent blur-2xl" />
+            <div className="absolute inset-0 -m-4 rounded-full bg-orange-50/80 blur-xl" />
+            <img
+              src={logoSrc}
+              alt="Avora Restaurant"
+              className="relative h-52 md:h-64 lg:h-72 mx-auto drop-shadow-[0_8px_30px_rgba(255,122,0,0.25)]"
+            />
+          </motion.div>
+
+          {/* Decorative divider */}
+          <motion.div
+            initial={{ opacity: 0, scaleX: 0 }}
+            animate={{ opacity: 1, scaleX: 1 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+            className="flex items-center justify-center gap-4 mb-6"
+          >
+            <div className="h-px w-16 bg-gradient-to-r from-transparent to-primary/60" />
+            <div className="w-2 h-2 rounded-full bg-primary" />
+            <div className="h-px w-16 bg-gradient-to-l from-transparent to-primary/60" />
           </motion.div>
 
           <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.7 }}
-            className="text-lg md:text-2xl font-light tracking-[0.2em] text-orange-300 mb-10 font-serif italic"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.75 }}
+            className="text-xl md:text-2xl font-serif italic text-gray-500 tracking-[0.15em] mb-4"
           >
             Where Every Bite Tells a Story
           </motion.p>
 
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 1 }}
+            className="text-sm font-bold tracking-[0.35em] uppercase text-primary mb-12"
+          >
+            Premium Indian Restaurant · Hyderabad
+          </motion.p>
+
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.1 }}
+            transition={{ duration: 0.8, delay: 1.2 }}
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
             <Button
               onClick={() => scrollToSection("reservations")}
               size="lg"
               data-testid="hero-cta"
-              className="bg-primary hover:bg-primary/90 text-white rounded-full px-10 py-6 text-base tracking-widest uppercase font-bold shadow-lg shadow-orange-500/30 transition-all duration-300 hover:scale-105"
+              className="bg-primary hover:bg-primary/90 text-white rounded-full px-12 py-6 text-sm tracking-widest uppercase font-bold shadow-xl shadow-orange-300/40 transition-all duration-300 hover:scale-105"
             >
               Reserve a Table
             </Button>
@@ -365,21 +386,31 @@ export default function Home() {
               onClick={() => scrollToSection("menu")}
               variant="outline"
               size="lg"
-              className="border-white text-white hover:bg-white hover:text-gray-900 rounded-full px-10 py-6 text-base tracking-widest uppercase font-bold transition-all duration-300 bg-white/10 backdrop-blur-sm"
+              className="border-2 border-primary text-primary hover:bg-primary hover:text-white rounded-full px-12 py-6 text-sm tracking-widest uppercase font-bold transition-all duration-300"
             >
-              View Menu
+              Explore Menu
             </Button>
           </motion.div>
-        </div>
 
-        <motion.button
-          animate={{ y: [0, 10, 0] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-          onClick={() => scrollToSection("about")}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/60 hover:text-white z-10"
-        >
-          <ChevronDown size={32} />
-        </motion.button>
+          {/* Stats strip */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.5 }}
+            className="flex justify-center gap-12 mt-20 pt-10 border-t border-orange-100"
+          >
+            {[
+              { value: "10+", label: "Years of Excellence" },
+              { value: "50+", label: "Signature Dishes" },
+              { value: "4.9★", label: "Guest Rating" },
+            ].map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="font-serif text-3xl font-bold text-primary">{stat.value}</p>
+                <p className="text-xs tracking-widest uppercase text-gray-400 mt-1 font-bold">{stat.label}</p>
+              </div>
+            ))}
+          </motion.div>
+        </div>
       </section>
 
       {/* ── ABOUT ── */}
@@ -541,31 +572,6 @@ export default function Home() {
         </DialogContent>
       </Dialog>
 
-      {/* ── GALLERY ── */}
-      <section id="gallery" className="py-28 px-6 bg-[#fdf8f3]">
-        <div className="container mx-auto">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-            <p className="section-label mb-4">Visual Journey</p>
-            <h2 className="font-serif text-4xl md:text-5xl text-gray-900">Our Gallery</h2>
-          </motion.div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {GALLERY.map((img, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                className="group relative overflow-hidden rounded-2xl aspect-square shadow-md hover:shadow-xl transition-shadow duration-500"
-              >
-                <img src={img} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-500 rounded-2xl" />
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* ── RESERVATIONS ── */}
       <section id="reservations" className="py-28 px-6 bg-white">
@@ -705,7 +711,7 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {[
-              { icon: <MapPin size={24} />, title: "Location", lines: ["Visakhapatnam", "Andhra Pradesh"] },
+              { icon: <MapPin size={24} />, title: "Location", lines: ["Hyderabad", "Telangana"] },
               { icon: <Phone size={24} />, title: "Phone", lines: ["+91 9876543210"] },
               { icon: <Mail size={24} />, title: "Email", lines: ["contact@avora.com"] },
             ].map((item, i) => (
