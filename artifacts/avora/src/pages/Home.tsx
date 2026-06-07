@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -8,38 +8,129 @@ import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { MapPin, Phone, Mail, Menu, X, Star } from "lucide-react";
+import { MapPin, Phone, Mail, Menu, X, Star, Clock, ChevronDown } from "lucide-react";
 import { FaInstagram, FaFacebook, FaTwitter } from "react-icons/fa";
+const logoSrc = "/avora-logo-transparent.png";
 
 const DISHES = [
-  { id: 1, name: "Chicken Biryani", price: "₹399", desc: "Slow-cooked Hyderabadi dum biryani with saffron-infused basmati, tender chicken, and caramelized onions", ingredients: "Basmati rice, Chicken, Saffron, Onions, Spices, Ghee", img: "/images/dish-biryani.png" },
-  { id: 2, name: "Paneer Tikka", price: "₹299", desc: "Char-grilled cottage cheese marinated in yogurt, spices, and a smoky tandoor finish", ingredients: "Paneer, Yogurt, Tikka spices, Bell peppers, Onions", img: "/images/dish-paneer.png" },
-  { id: 3, name: "Prawns Fry", price: "₹449", desc: "Coastal Andhra-style crispy prawns tossed in curry leaves, mustard seeds, and red chili", ingredients: "Prawns, Curry leaves, Mustard seeds, Red chilies, Spices", img: "/images/dish-prawns.png" },
-  { id: 4, name: "Avora Special Chicken Wings", price: "₹349", desc: "House-marinated wings with a signature spice blend, served with mint chutney", ingredients: "Chicken wings, Special spice blend, Mint, Yogurt", img: "/images/dish-wings.png" },
-  { id: 5, name: "Tandoori Chicken", price: "₹449", desc: "Classic whole leg marinated overnight in yogurt and spices, charred in a clay oven", ingredients: "Whole chicken leg, Yogurt, Tandoori spices, Lemon", img: "/images/dish-tandoori.png" },
-  { id: 6, name: "Avora Signature Thali", price: "₹549", desc: "Royal platter with dal makhani, paneer makhani, biryani rice, naan, raita, pickle, and kheer", ingredients: "Assorted curries, Rice, Bread, Desserts, Condiments", img: "/images/dish-thali.png" },
-  { id: 7, name: "Butter Chicken", price: "₹379", desc: "Velvety tomato-cream curry with tender chicken pieces and aromatic fenugreek", ingredients: "Chicken, Tomatoes, Butter, Cream, Fenugreek", img: "/images/dish-butter.png" },
-  { id: 8, name: "Fish Curry", price: "₹429", desc: "Goan-style coconut fish curry with kokum and coastal spices", ingredients: "Fish, Coconut milk, Kokum, Coastal spices", img: "/images/dish-fish.png" },
-  { id: 9, name: "Lamb Rogan Josh", price: "₹499", desc: "Slow-braised Kashmiri lamb in a deep-red aromatic sauce", ingredients: "Lamb, Kashmiri chilies, Yogurt, Aromatic spices", img: "/images/dish-lamb.png" },
-  { id: 10, name: "Chicken 65", price: "₹299", desc: "Spicy deep-fried chicken with curry leaves, ginger and green chilies (Andhra style)", ingredients: "Chicken, Curry leaves, Ginger, Green chilies, Spices", img: "/images/dish-tandoori.png" }, // Fallback img
-  { id: 11, name: "Palak Paneer", price: "₹279", desc: "Creamy spinach gravy with fresh cottage cheese cubes", ingredients: "Spinach, Paneer, Cream, Garlic, Spices", img: "/images/dish-palak.png" },
-  { id: 12, name: "Dal Makhani", price: "₹249", desc: "Overnight slow-cooked black lentils with cream and butter", ingredients: "Black lentils, Kidney beans, Butter, Cream, Spices", img: "/images/dish-thali.png" }, // Fallback img
+  {
+    id: 1, name: "Chicken Biryani", price: "₹399", caption: "Hyderabadi Dum Style",
+    desc: "Slow-cooked Hyderabadi dum biryani with saffron-infused basmati, tender chicken, and caramelized onions. A royal feast in every grain.",
+    ingredients: "Basmati rice, Chicken, Saffron, Onions, Whole spices, Ghee, Mint",
+    img: "/images/dish-biryani.png", tag: "Chef's Pick"
+  },
+  {
+    id: 2, name: "Paneer Tikka", price: "₹299", caption: "Tandoor Kissed",
+    desc: "Char-grilled cottage cheese marinated in yogurt, spices, and a smoky tandoor finish. Crisp outside, melt-in-mouth inside.",
+    ingredients: "Paneer, Yogurt, Tikka spices, Bell peppers, Onions, Chaat masala",
+    img: "/images/dish-paneer.png", tag: "Vegetarian"
+  },
+  {
+    id: 3, name: "Prawns Fry", price: "₹449", caption: "Andhra Coastal Delight",
+    desc: "Coastal Andhra-style crispy prawns tossed in curry leaves, mustard seeds, and red chili. Bold, fiery, and utterly addictive.",
+    ingredients: "Tiger prawns, Curry leaves, Mustard seeds, Red chilies, Turmeric, Coastal spices",
+    img: "/images/dish-prawns.png", tag: "Spicy"
+  },
+  {
+    id: 4, name: "Avora Special Wings", price: "₹349", caption: "House Secret Recipe",
+    desc: "House-marinated wings with our signature 12-spice blend, slow-cooked and finished crispy. Served with house-made mint chutney.",
+    ingredients: "Chicken wings, Special spice blend, Mint, Yogurt, Ginger-garlic",
+    img: "/images/dish-wings.png", tag: "Signature"
+  },
+  {
+    id: 5, name: "Tandoori Chicken", price: "₹449", caption: "Clay Oven Perfection",
+    desc: "Classic whole leg marinated overnight in yogurt and aromatic spices, charred to perfection in a traditional clay oven. Smoky heritage on a plate.",
+    ingredients: "Whole chicken leg, Yogurt, Tandoori masala, Lemon, Chili, Ginger-garlic paste",
+    img: "/images/dish-tandoori.png", tag: "Classic"
+  },
+  {
+    id: 6, name: "Avora Signature Thali", price: "₹549", caption: "The Royal Platter",
+    desc: "A royal platter featuring dal makhani, paneer makhani, fragrant biryani rice, freshly baked naan, raita, pickle, and kheer. The complete Avora experience.",
+    ingredients: "Assorted curries, Basmati rice, Naan, Condiments, Raita, Dessert",
+    img: "/images/dish-thali.png", tag: "Best Value"
+  },
+  {
+    id: 7, name: "Butter Chicken", price: "₹379", caption: "Velvety Tomato Cream",
+    desc: "Velvety tomato-cream curry with tender chicken pieces and aromatic fenugreek. India's most beloved dish, perfected at Avora.",
+    ingredients: "Chicken, Tomatoes, Butter, Heavy cream, Fenugreek, Kasuri methi",
+    img: "/images/dish-butter.png", tag: "Crowd Favourite"
+  },
+  {
+    id: 8, name: "Goan Fish Curry", price: "₹429", caption: "Coconut Coast Style",
+    desc: "Goan-style coconut fish curry with kokum and coastal spices. A symphony of tang, coconut cream, and fresh ocean fish.",
+    ingredients: "Fresh fish, Coconut milk, Kokum, Coriander, Red chilies, Coastal spices",
+    img: "/images/dish-fish.png", tag: "Coastal"
+  },
+  {
+    id: 9, name: "Lamb Rogan Josh", price: "₹499", caption: "Kashmiri Heritage",
+    desc: "Slow-braised Kashmiri lamb in a deep-red aromatic sauce of whole spices and dried chilies. 4 hours of slow cooking in every bite.",
+    ingredients: "Bone-in lamb, Kashmiri chilies, Yogurt, Cardamom, Cloves, Bay leaf",
+    img: "/images/dish-lamb.png", tag: "Premium"
+  },
+  {
+    id: 10, name: "Chicken 65", price: "₹299", caption: "Andhra Street Glory",
+    desc: "Spicy deep-fried chicken with curry leaves, ginger and green chilies — Andhra style. Crispy, punchy, and impossible to stop eating.",
+    ingredients: "Chicken, Curry leaves, Ginger, Green chilies, Corn flour, Egg, Spices",
+    img: "/images/dish-tandoori.png", tag: "Spicy"
+  },
+  {
+    id: 11, name: "Palak Paneer", price: "₹279", caption: "Emerald Garden Curry",
+    desc: "Creamy spinach gravy with fresh cottage cheese cubes and a hint of garlic. Vibrant, nutritious, and deeply comforting.",
+    ingredients: "Fresh spinach, Paneer, Cream, Garlic, Ginger, Garam masala",
+    img: "/images/dish-palak.png", tag: "Vegetarian"
+  },
+  {
+    id: 12, name: "Dal Makhani", price: "₹249", caption: "Overnight Slow Cooked",
+    desc: "Overnight slow-cooked black lentils with generous cream and butter. Rich, velvety, and deeply satisfying — a timeless classic.",
+    ingredients: "Black lentils, Kidney beans, Butter, Heavy cream, Tomatoes, Spices",
+    img: "/images/dish-thali.png", tag: "Comfort"
+  },
 ];
 
 const SWEETS = [
-  { id: 13, name: "Mango Apricot Delight", price: "₹199", desc: "Layers of alphonso mango mousse, apricot compote, and cream (fusion dessert)", ingredients: "Mango puree, Apricot, Fresh cream, Sugar", img: "/images/sweet-mango.png" },
-  { id: 14, name: "Rasmalai", price: "₹169", desc: "Soft sponge patties soaked in rose-cardamom milk, garnished with pistachios and saffron", ingredients: "Chenna, Milk, Cardamom, Rose water, Pistachios, Saffron", img: "/images/sweet-rasmalai.png" },
-  { id: 15, name: "Gulab Jamun", price: "₹149", desc: "Melt-in-your-mouth fried milk dumplings soaked in rose water sugar syrup", ingredients: "Khoya, Sugar, Rose water, Cardamom", img: "/images/sweet-gulab.png" },
-  { id: 16, name: "Kheer", price: "₹139", desc: "Royal rice pudding slow-cooked with full-cream milk, cardamom, and dry fruits", ingredients: "Rice, Milk, Sugar, Cardamom, Nuts", img: "/images/sweet-rasmalai.png" }, // Fallback img
-  { id: 17, name: "Jalebi", price: "₹129", desc: "Crispy spiral sweets soaked in saffron syrup, served hot", ingredients: "Flour, Sugar, Saffron, Ghee", img: "/images/sweet-gulab.png" }, // Fallback img
-  { id: 18, name: "Rasgulla", price: "₹149", desc: "Pillowy soft chenna dumplings in light sugar syrup", ingredients: "Chenna, Sugar, Water", img: "/images/sweet-rasmalai.png" }, // Fallback img
+  {
+    id: 13, name: "Mango Apricot Delight", price: "₹199", caption: "Fusion Artisan Dessert",
+    desc: "Layers of alphonso mango mousse, apricot compote, and fresh cream — a breathtaking East-meets-West fusion dessert that redefines decadence.",
+    ingredients: "Alphonso mango puree, Apricot compote, Fresh cream, Sugar, Gelatin",
+    img: "/images/sweet-mango.png", tag: "Signature Sweet"
+  },
+  {
+    id: 14, name: "Rasmalai", price: "₹169", caption: "Rose & Cardamom Infused",
+    desc: "Soft sponge patties soaked overnight in fragrant rose-cardamom milk, garnished with saffron threads and crushed pistachios. Pure indulgence.",
+    ingredients: "Chenna, Full-cream milk, Cardamom, Rose water, Pistachios, Saffron",
+    img: "/images/sweet-rasmalai.png", tag: "Classic"
+  },
+  {
+    id: 15, name: "Gulab Jamun", price: "₹149", caption: "Melt-In-Your-Mouth",
+    desc: "Melt-in-your-mouth fried milk dumplings soaked in a warm rose water and cardamom sugar syrup. Served hot with a dusting of pistachios.",
+    ingredients: "Khoya, Maida, Sugar syrup, Rose water, Cardamom, Saffron",
+    img: "/images/sweet-gulab.png", tag: "All-Time Favourite"
+  },
+  {
+    id: 16, name: "Kheer", price: "₹139", caption: "Royal Rice Pudding",
+    desc: "Royal rice pudding slow-cooked for hours with full-cream milk, cardamom, and a medley of dry fruits. Grandmother's recipe, elevated.",
+    ingredients: "Basmati rice, Full-cream milk, Sugar, Cardamom, Almonds, Cashews, Raisins",
+    img: "/images/sweet-rasmalai.png", tag: "Heritage"
+  },
+  {
+    id: 17, name: "Jalebi", price: "₹129", caption: "Crispy Saffron Spirals",
+    desc: "Crispy spiral sweets soaked in warm saffron syrup, served hot and dripping. The aroma alone draws a crowd.",
+    ingredients: "Maida, Fermented batter, Sugar syrup, Saffron, Ghee",
+    img: "/images/sweet-gulab.png", tag: "Served Hot"
+  },
+  {
+    id: 18, name: "Rasgulla", price: "₹149", caption: "Light as a Cloud",
+    desc: "Pillowy soft chenna dumplings in a light, fragrant sugar syrup. Impossibly airy and delicate — a masterpiece of Bengali confectionery.",
+    ingredients: "Fresh chenna, Sugar, Water, Rose water, Cardamom",
+    img: "/images/sweet-rasmalai.png", tag: "Bengali Classic"
+  },
 ];
 
 const REVIEWS = [
-  { id: 1, name: "Priya Sharma", text: "The Avora Signature Thali was an absolute revelation. Every element was perfectly balanced. This is Visakhapatnam's finest." },
-  { id: 2, name: "Rahul Mehta", text: "Tandoori Chicken here is unlike anywhere else — smoky, tender, and spiced to perfection. The ambiance is stunning." },
-  { id: 3, name: "Anjali Reddy", text: "We celebrated our anniversary at Avora and it was magical. The staff, the food, the atmosphere — absolutely world-class." },
-  { id: 4, name: "Vikram Nair", text: "The Mango Apricot Delight dessert alone is worth the visit. Avora has redefined fine dining in Andhra Pradesh." },
+  { id: 1, name: "Priya Sharma", location: "Visakhapatnam", text: "The Avora Signature Thali was an absolute revelation. Every element was perfectly balanced. This is Visakhapatnam's finest dining experience." },
+  { id: 2, name: "Rahul Mehta", location: "Hyderabad", text: "Tandoori Chicken here is unlike anywhere else — smoky, tender, and spiced to perfection. The ambiance is stunning. Will return every month." },
+  { id: 3, name: "Anjali Reddy", location: "Visakhapatnam", text: "We celebrated our anniversary at Avora and it was magical. The staff, the food, the atmosphere — absolutely world-class. Highly recommended." },
+  { id: 4, name: "Vikram Nair", location: "Bangalore", text: "The Mango Apricot Delight dessert alone is worth the visit. Avora has redefined fine dining in Andhra Pradesh." },
 ];
 
 const GALLERY = [
@@ -51,6 +142,27 @@ const GALLERY = [
   "/images/about.png",
 ];
 
+const TAG_COLORS: Record<string, string> = {
+  "Chef's Pick": "bg-orange-100 text-orange-700",
+  "Signature": "bg-orange-500 text-white",
+  "Best Value": "bg-green-100 text-green-700",
+  "Vegetarian": "bg-emerald-100 text-emerald-700",
+  "Spicy": "bg-red-100 text-red-700",
+  "Classic": "bg-amber-100 text-amber-700",
+  "Premium": "bg-orange-100 text-orange-800",
+  "Coastal": "bg-blue-100 text-blue-700",
+  "Crowd Favourite": "bg-purple-100 text-purple-700",
+  "Comfort": "bg-yellow-100 text-yellow-700",
+  "Heritage": "bg-amber-100 text-amber-800",
+  "Signature Sweet": "bg-orange-500 text-white",
+  "All-Time Favourite": "bg-pink-100 text-pink-700",
+  "Bengali Classic": "bg-indigo-100 text-indigo-700",
+  "Served Hot": "bg-red-500 text-white",
+  "Light as a Cloud": "bg-sky-100 text-sky-700",
+  "Rose & Cardamom Infused": "bg-rose-100 text-rose-700",
+  "Melt-In-Your-Mouth": "bg-orange-100 text-orange-700",
+};
+
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Invalid email address"),
@@ -61,82 +173,147 @@ const formSchema = z.object({
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } }
+  visible: { opacity: 1, y: 0, transition: { duration: 0.75, ease: "easeOut" } }
 };
+
+const stagger = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } }
+};
+
+type Dish = typeof DISHES[number];
+
+function DishCard({ item, onClick, testPrefix }: { item: Dish; onClick: () => void; testPrefix: string }) {
+  return (
+    <motion.div
+      variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0 } }}
+      className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-500 card-glow"
+      onClick={onClick}
+      data-testid={`card-${testPrefix}-${item.id}`}
+    >
+      <div className="relative h-56 overflow-hidden">
+        <img
+          src={item.img}
+          alt={item.name}
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+        <span className={`absolute top-4 left-4 text-xs font-bold px-3 py-1 rounded-full ${TAG_COLORS[item.tag] ?? "bg-orange-500 text-white"}`}>
+          {item.tag}
+        </span>
+      </div>
+      <div className="p-5">
+        <p className="text-xs text-primary font-bold tracking-widest uppercase mb-1">{item.caption}</p>
+        <div className="flex justify-between items-start mb-2">
+          <h3 className="font-serif text-lg leading-snug text-gray-900 group-hover:text-primary transition-colors duration-300 flex-1 pr-2">
+            {item.name}
+          </h3>
+          <span className="text-primary font-bold text-lg whitespace-nowrap">{item.price}</span>
+        </div>
+        <p className="text-gray-500 text-sm line-clamp-2 leading-relaxed">{item.desc}</p>
+        <div className="mt-4 flex items-center gap-2 text-primary text-xs font-bold tracking-wide">
+          <span>View Details</span>
+          <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
 
 export default function Home() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [selectedDish, setSelectedDish] = useState<any>(null);
+  const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
   const [reservationSuccess, setReservationSuccess] = useState(false);
+  const heroRef = useRef<HTMLDivElement>(null);
+
+  const { scrollY } = useScroll();
+  const heroY = useTransform(scrollY, [0, 600], [0, 160]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      phone: "",
-      date: "",
-      guests: "",
-    },
+    defaultValues: { name: "", email: "", phone: "", date: "", guests: "" },
   });
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 60);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const onSubmit = (values: z.infer<typeof formSchema>) => {
+  const onSubmit = (_values: z.infer<typeof formSchema>) => {
     setReservationSuccess(true);
     form.reset();
-    setTimeout(() => setReservationSuccess(false), 5000);
+    setTimeout(() => setReservationSuccess(false), 6000);
   };
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const navLinks = ["Home", "About", "Menu", "Gallery", "Reservations", "Contact"];
+
   return (
-    <div className="bg-[#0b0b0b] min-h-screen text-white font-sans selection:bg-primary selection:text-white">
-      {/* Navbar */}
-      <nav className={`fixed top-0 w-full z-50 transition-all duration-500 ${isScrolled ? "bg-[#0b0b0b]/95 backdrop-blur-md py-4 border-b border-white/5" : "bg-transparent py-6"}`}>
+    <div className="bg-[#fdf8f3] min-h-screen text-gray-900 font-sans selection:bg-primary selection:text-white">
+
+      {/* ── NAVBAR ── */}
+      <nav
+        className={`fixed top-0 w-full z-50 transition-all duration-500 ${
+          isScrolled
+            ? "bg-white/95 backdrop-blur-md shadow-sm py-3"
+            : "bg-transparent py-5"
+        }`}
+      >
         <div className="container mx-auto px-6 flex justify-between items-center">
-          <div className="font-serif text-3xl font-bold text-primary tracking-widest cursor-pointer" onClick={() => scrollToSection("hero")}>
-            AVORA
-          </div>
-          
-          <div className="hidden md:flex gap-8 text-sm font-medium tracking-wider uppercase">
-            {["Home", "About", "Menu", "Gallery", "Reservations", "Contact"].map((item) => (
-              <button key={item} onClick={() => scrollToSection(item.toLowerCase())} className="hover:text-primary transition-colors duration-300">
+          <button onClick={() => scrollToSection("hero")} data-testid="nav-logo" className="flex items-center">
+            <img
+              src={logoSrc}
+              alt="Avora Restaurant"
+              className={`transition-all duration-500 ${isScrolled ? "h-12" : "h-14"}`}
+            />
+          </button>
+
+          <div className="hidden md:flex gap-8 text-sm font-bold tracking-wider uppercase">
+            {navLinks.map((item) => (
+              <button
+                key={item}
+                onClick={() => scrollToSection(item.toLowerCase())}
+                data-testid={`nav-link-${item.toLowerCase()}`}
+                className={`transition-colors duration-300 hover:text-primary ${isScrolled ? "text-gray-800" : "text-white"}`}
+              >
                 {item}
               </button>
             ))}
           </div>
 
-          <button className="md:hidden text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          <button
+            className={`md:hidden transition-colors ${isScrolled ? "text-gray-800" : "text-white"}`}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            data-testid="nav-mobile-toggle"
+          >
             {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu */}
+      {/* ── MOBILE MENU ── */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-0 z-40 bg-[#0b0b0b] pt-24 px-6 flex flex-col gap-6"
+          <motion.div
+            initial={{ opacity: 0, x: "100%" }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: "100%" }}
+            transition={{ type: "tween", duration: 0.35 }}
+            className="fixed inset-0 z-40 bg-white flex flex-col px-8 pt-28 gap-8"
           >
-            {["Home", "About", "Menu", "Gallery", "Reservations", "Contact"].map((item) => (
-              <button key={item} onClick={() => scrollToSection(item.toLowerCase())} className="text-2xl font-serif text-left hover:text-primary transition-colors">
+            <img src={logoSrc} alt="Avora" className="h-16 mb-4" />
+            {navLinks.map((item) => (
+              <button
+                key={item}
+                onClick={() => scrollToSection(item.toLowerCase())}
+                className="font-serif text-3xl text-left text-gray-900 hover:text-primary transition-colors"
+              >
                 {item}
               </button>
             ))}
@@ -144,354 +321,441 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Hero Section */}
-      <section id="hero" className="relative h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img src="/images/hero.png" alt="AVORA Interior" className="w-full h-full object-cover object-center opacity-40" />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0b0b0b]/60 to-[#0b0b0b]"></div>
-        </div>
-        
-        <div className="relative z-10 text-center px-6 max-w-4xl mx-auto mt-20">
-          <motion.h1 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.2 }}
-            className="font-serif text-6xl md:text-8xl lg:text-9xl font-bold mb-6 text-white tracking-wider"
+      {/* ── HERO ── */}
+      <section id="hero" ref={heroRef} className="relative h-screen flex items-center justify-center overflow-hidden">
+        <motion.div style={{ y: heroY }} className="absolute inset-0 z-0 scale-110">
+          <img src="/images/hero.png" alt="AVORA" className="w-full h-full object-cover object-center" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
+        </motion.div>
+
+        <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, ease: "easeOut" }}
+            className="mb-8"
           >
-            AVORA
-          </motion.h1>
-          <motion.p 
+            <img src={logoSrc} alt="Avora Restaurant" className="h-36 md:h-48 mx-auto drop-shadow-2xl" />
+          </motion.div>
+
+          <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.8 }}
-            className="text-xl md:text-2xl font-light tracking-widest text-primary mb-10 italic"
+            transition={{ duration: 1, delay: 0.7 }}
+            className="text-lg md:text-2xl font-light tracking-[0.2em] text-orange-300 mb-10 font-serif italic"
           >
             Where Every Bite Tells a Story
           </motion.p>
+
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1.2 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.1 }}
+            className="flex flex-col sm:flex-row gap-4 justify-center"
           >
-            <Button onClick={() => scrollToSection("reservations")} size="lg" className="bg-primary hover:bg-primary/90 text-white rounded-none px-10 py-6 text-lg tracking-widest uppercase transition-all duration-500 hover:scale-105">
+            <Button
+              onClick={() => scrollToSection("reservations")}
+              size="lg"
+              data-testid="hero-cta"
+              className="bg-primary hover:bg-primary/90 text-white rounded-full px-10 py-6 text-base tracking-widest uppercase font-bold shadow-lg shadow-orange-500/30 transition-all duration-300 hover:scale-105"
+            >
               Reserve a Table
+            </Button>
+            <Button
+              onClick={() => scrollToSection("menu")}
+              variant="outline"
+              size="lg"
+              className="border-white text-white hover:bg-white hover:text-gray-900 rounded-full px-10 py-6 text-base tracking-widest uppercase font-bold transition-all duration-300 bg-white/10 backdrop-blur-sm"
+            >
+              View Menu
             </Button>
           </motion.div>
         </div>
+
+        <motion.button
+          animate={{ y: [0, 10, 0] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+          onClick={() => scrollToSection("about")}
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/60 hover:text-white z-10"
+        >
+          <ChevronDown size={32} />
+        </motion.button>
       </section>
 
-      {/* About Us */}
-      <section id="about" className="py-24 md:py-32 px-6">
+      {/* ── ABOUT ── */}
+      <section id="about" className="py-28 px-6 bg-white">
         <div className="container mx-auto">
           <div className="flex flex-col md:flex-row items-center gap-16 lg:gap-24">
-            <motion.div 
-              initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp}
+            <motion.div
+              initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={fadeUp}
               className="w-full md:w-1/2"
             >
               <div className="relative">
-                <div className="absolute -inset-4 border border-primary/30 z-0 translate-x-4 translate-y-4"></div>
-                <img src="/images/about.png" alt="Chef preparing fine dining dish" className="relative z-10 w-full h-[500px] object-cover" />
+                <div className="absolute -inset-5 rounded-3xl bg-orange-50 -rotate-2" />
+                <img
+                  src="/images/about.png"
+                  alt="Avora culinary experience"
+                  className="relative z-10 w-full h-[480px] object-cover rounded-3xl shadow-2xl"
+                />
+                <div className="absolute -bottom-6 -right-6 z-20 bg-primary text-white rounded-2xl p-5 shadow-xl">
+                  <p className="font-serif text-3xl font-bold leading-none">10+</p>
+                  <p className="text-xs tracking-widest uppercase mt-1 font-bold">Years of Excellence</p>
+                </div>
               </div>
             </motion.div>
-            
-            <motion.div 
-              initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp}
+
+            <motion.div
+              initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={fadeUp}
               className="w-full md:w-1/2"
             >
-              <h4 className="text-primary tracking-widest uppercase text-sm mb-4">Our Philosophy</h4>
-              <h2 className="font-serif text-4xl md:text-5xl mb-8 leading-tight">Bringing Royal Indian Cuisine to Visakhapatnam.</h2>
-              <p className="text-white/70 leading-relaxed mb-6 text-lg">
-                At AVORA, we believe that fine dining is not just about the food—it is about the experience, the ambiance, and the stories woven into every recipe. 
+              <p className="section-label mb-4">Our Philosophy</p>
+              <h2 className="font-serif text-4xl md:text-5xl mb-8 leading-tight text-gray-900">
+                Bringing Royal Indian Cuisine to Visakhapatnam.
+              </h2>
+              <p className="text-gray-600 leading-relaxed mb-6 text-lg">
+                At AVORA, we believe that fine dining is not just about the food — it is about the experience, the ambiance, and the stories woven into every recipe.
               </p>
-              <p className="text-white/70 leading-relaxed text-lg">
+              <p className="text-gray-600 leading-relaxed text-lg mb-10">
                 Rooted in the rich culinary heritage of India, our Michelin-inspired approach elevates traditional flavors with modern techniques, presenting you with a symphony of taste in an opulent, unhurried setting.
               </p>
+              <div className="grid grid-cols-3 gap-6">
+                {[
+                  { icon: <Star size={20} className="text-primary" />, label: "Premium Ingredients" },
+                  { icon: <Clock size={20} className="text-primary" />, label: "Slow Cooked" },
+                  { icon: <MapPin size={20} className="text-primary" />, label: "Visakhapatnam" },
+                ].map((item, i) => (
+                  <div key={i} className="flex flex-col items-center gap-2 p-4 bg-orange-50 rounded-2xl text-center">
+                    {item.icon}
+                    <span className="text-xs font-bold text-gray-700 tracking-wide">{item.label}</span>
+                  </div>
+                ))}
+              </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Signature Dishes */}
-      <section id="menu" className="py-24 bg-[#0f0f0f] px-6">
+      {/* ── SIGNATURE DISHES ── */}
+      <section id="menu" className="py-28 px-6 bg-[#fdf8f3]">
         <div className="container mx-auto">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-            <h4 className="text-primary tracking-widest uppercase text-sm mb-4">Culinary Excellence</h4>
-            <h2 className="font-serif text-4xl md:text-5xl">Our Signature Dishes</h2>
+            <p className="section-label mb-4">Culinary Excellence</p>
+            <h2 className="font-serif text-4xl md:text-5xl text-gray-900 mb-4">Our Signature Dishes</h2>
+            <p className="text-gray-500 max-w-xl mx-auto">
+              Every dish is a journey through India's most celebrated kitchens — slow-cooked, handcrafted, and presented with quiet luxury.
+            </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {DISHES.map((dish, i) => (
-              <motion.div 
-                key={dish.id}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { delay: i * 0.1 } } }}
-                className="group cursor-pointer bg-[#151515] border border-white/5 overflow-hidden transition-all duration-500 hover:border-primary/50 hover:shadow-[0_0_30px_rgba(255,122,0,0.1)]"
-                onClick={() => setSelectedDish(dish)}
-                data-testid={`card-dish-${dish.id}`}
-              >
-                <div className="h-64 overflow-hidden">
-                  <img src={dish.img} alt={dish.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                </div>
-                <div className="p-6">
-                  <div className="flex justify-between items-start mb-3">
-                    <h3 className="font-serif text-xl font-medium group-hover:text-primary transition-colors">{dish.name}</h3>
-                    <span className="text-primary font-bold">{dish.price}</span>
-                  </div>
-                  <p className="text-white/60 text-sm line-clamp-2">{dish.desc}</p>
-                </div>
-              </motion.div>
+          <motion.div
+            initial="hidden" whileInView="visible" viewport={{ once: true }}
+            variants={stagger}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          >
+            {DISHES.map((dish) => (
+              <DishCard key={dish.id} item={dish} onClick={() => setSelectedDish(dish)} testPrefix="dish" />
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Sweet Delights */}
-      <section className="py-24 px-6">
+      {/* ── SWEET DELIGHTS ── */}
+      <section className="py-28 px-6 bg-white">
         <div className="container mx-auto">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-            <h4 className="text-primary tracking-widest uppercase text-sm mb-4">The Perfect Finish</h4>
-            <h2 className="font-serif text-4xl md:text-5xl">Sweet Delights</h2>
+            <p className="section-label mb-4">The Perfect Finish</p>
+            <h2 className="font-serif text-4xl md:text-5xl text-gray-900 mb-4">Sweet Delights</h2>
+            <p className="text-gray-500 max-w-xl mx-auto">
+              End your meal on a note of pure bliss. Our desserts are crafted to linger on your palate long after the last spoonful.
+            </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {SWEETS.map((sweet, i) => (
-              <motion.div 
-                key={sweet.id}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { delay: i * 0.1 } } }}
-                className="group cursor-pointer bg-[#151515] border border-white/5 overflow-hidden transition-all duration-500 hover:border-primary/50 hover:shadow-[0_0_30px_rgba(255,122,0,0.1)]"
-                onClick={() => setSelectedDish(sweet)}
-                data-testid={`card-sweet-${sweet.id}`}
-              >
-                <div className="h-64 overflow-hidden">
-                  <img src={sweet.img} alt={sweet.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                </div>
-                <div className="p-6">
-                  <div className="flex justify-between items-start mb-3">
-                    <h3 className="font-serif text-xl font-medium group-hover:text-primary transition-colors">{sweet.name}</h3>
-                    <span className="text-primary font-bold">{sweet.price}</span>
-                  </div>
-                  <p className="text-white/60 text-sm line-clamp-2">{sweet.desc}</p>
-                </div>
-              </motion.div>
+          <motion.div
+            initial="hidden" whileInView="visible" viewport={{ once: true }}
+            variants={stagger}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          >
+            {SWEETS.map((sweet) => (
+              <DishCard key={sweet.id} item={sweet} onClick={() => setSelectedDish(sweet)} testPrefix="sweet" />
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Dish Modal */}
+      {/* ── DISH / SWEET MODAL ── */}
       <Dialog open={!!selectedDish} onOpenChange={(open) => !open && setSelectedDish(null)}>
-        <DialogContent className="bg-[#111] border border-white/10 text-white max-w-2xl p-0 overflow-hidden rounded-none">
-          {selectedDish && (
-            <div className="flex flex-col md:flex-row">
-              <div className="w-full md:w-1/2 h-64 md:h-auto">
-                <img src={selectedDish.img} alt={selectedDish.name} className="w-full h-full object-cover" />
-              </div>
-              <div className="w-full md:w-1/2 p-8 flex flex-col justify-center">
-                <DialogHeader className="text-left mb-4">
-                  <DialogTitle className="font-serif text-2xl md:text-3xl font-normal text-primary mb-2">{selectedDish.name}</DialogTitle>
-                  <div className="text-xl font-bold tracking-wider">{selectedDish.price}</div>
-                </DialogHeader>
-                <DialogDescription className="text-white/80 text-base mb-6 leading-relaxed">
-                  {selectedDish.desc}
-                </DialogDescription>
-                <div>
-                  <h5 className="uppercase tracking-widest text-xs text-white/50 mb-2">Ingredients</h5>
-                  <p className="text-sm text-white/70 italic">{selectedDish.ingredients}</p>
+        <DialogContent className="bg-white border-0 max-w-2xl p-0 overflow-hidden rounded-3xl shadow-2xl">
+          <DialogTitle className="sr-only">{selectedDish?.name ?? "Dish Details"}</DialogTitle>
+          <DialogDescription className="sr-only">{selectedDish?.desc ?? ""}</DialogDescription>
+          <AnimatePresence mode="wait">
+            {selectedDish && (
+              <motion.div
+                key={selectedDish.id}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.25 }}
+                className="flex flex-col md:flex-row"
+              >
+                <div className="relative w-full md:w-5/12 h-64 md:h-auto overflow-hidden">
+                  <img src={selectedDish.img} alt={selectedDish.name} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                  <span className={`absolute top-4 left-4 text-xs font-bold px-3 py-1 rounded-full ${TAG_COLORS[selectedDish.tag] ?? "bg-orange-500 text-white"}`}>
+                    {selectedDish.tag}
+                  </span>
                 </div>
-                <div className="mt-8">
-                  <Button variant="outline" className="w-full border-white/20 hover:bg-white hover:text-black rounded-none transition-colors" onClick={() => setSelectedDish(null)}>
-                    Close
-                  </Button>
+
+                <div className="w-full md:w-7/12 p-8 flex flex-col justify-between">
+                  <div>
+                    <p className="section-label mb-2">{selectedDish.caption}</p>
+                    <h3 className="font-serif text-2xl md:text-3xl text-gray-900 mb-1">{selectedDish.name}</h3>
+                    <p className="text-primary text-2xl font-bold mb-5">{selectedDish.price}</p>
+                    <p className="text-gray-600 leading-relaxed mb-6">{selectedDish.desc}</p>
+
+                    <div className="bg-orange-50 rounded-2xl p-4">
+                      <p className="text-xs font-bold tracking-widest text-orange-700 uppercase mb-2">Ingredients</p>
+                      <p className="text-sm text-gray-600 italic leading-relaxed">{selectedDish.ingredients}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 flex gap-3">
+                    <Button
+                      onClick={() => { setSelectedDish(null); scrollToSection("reservations"); }}
+                      className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-full font-bold"
+                      data-testid="modal-reserve"
+                    >
+                      Reserve a Table
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setSelectedDish(null)}
+                      className="rounded-full border-gray-200 text-gray-700 hover:bg-gray-50"
+                      data-testid="modal-close"
+                    >
+                      Close
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </DialogContent>
       </Dialog>
 
-      {/* Gallery */}
-      <section id="gallery" className="py-24 bg-[#0f0f0f] px-6">
+      {/* ── GALLERY ── */}
+      <section id="gallery" className="py-28 px-6 bg-[#fdf8f3]">
         <div className="container mx-auto">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-            <h4 className="text-primary tracking-widest uppercase text-sm mb-4">Visual Journey</h4>
-            <h2 className="font-serif text-4xl md:text-5xl">Our Gallery</h2>
+            <p className="section-label mb-4">Visual Journey</p>
+            <h2 className="font-serif text-4xl md:text-5xl text-gray-900">Our Gallery</h2>
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {GALLERY.map((img, i) => (
-              <motion.div 
+              <motion.div
                 key={i}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={{ hidden: { opacity: 0, scale: 0.95 }, visible: { opacity: 1, scale: 1, transition: { delay: i * 0.1 } } }}
-                className="group relative overflow-hidden aspect-square md:aspect-auto md:h-80"
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                className="group relative overflow-hidden rounded-2xl aspect-square shadow-md hover:shadow-xl transition-shadow duration-500"
               >
-                <img src={img} alt={`Gallery ${i}`} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
-                <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-500"></div>
+                <img src={img} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-500 rounded-2xl" />
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Reservations */}
-      <section id="reservations" className="py-24 px-6 relative">
-        <div className="container mx-auto max-w-4xl relative z-10">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="bg-[#111] p-8 md:p-16 border border-white/5 shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50"></div>
-            
-            <div className="text-center mb-12">
-              <h2 className="font-serif text-4xl md:text-5xl mb-4">Reserve Your Table</h2>
-              <p className="text-white/60">Experience the finest Indian cuisine in Visakhapatnam.</p>
+      {/* ── RESERVATIONS ── */}
+      <section id="reservations" className="py-28 px-6 bg-white">
+        <div className="container mx-auto max-w-4xl">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+            <div className="text-center mb-14">
+              <p className="section-label mb-4">Book Your Experience</p>
+              <h2 className="font-serif text-4xl md:text-5xl text-gray-900 mb-4">Reserve Your Table</h2>
+              <p className="text-gray-500">Experience the finest Indian cuisine in Visakhapatnam.</p>
             </div>
 
-            {reservationSuccess ? (
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-                className="bg-primary/10 border border-primary/30 p-8 text-center"
-              >
-                <h3 className="font-serif text-2xl text-primary mb-2">Reservation Confirmed</h3>
-                <p className="text-white/80">Thank you for choosing Avora! Your reservation request has been received. We will contact you shortly to confirm.</p>
-              </motion.div>
-            ) : (
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField control={form.control} name="name" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white/70 uppercase tracking-widest text-xs">Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Your Full Name" className="bg-[#1a1a1a] border-white/10 rounded-none focus-visible:ring-primary focus-visible:border-primary text-white h-12" {...field} />
-                        </FormControl>
-                        <FormMessage className="text-red-400" />
-                      </FormItem>
-                    )} />
-                    <FormField control={form.control} name="email" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white/70 uppercase tracking-widest text-xs">Email</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Your Email Address" className="bg-[#1a1a1a] border-white/10 rounded-none focus-visible:ring-primary focus-visible:border-primary text-white h-12" {...field} />
-                        </FormControl>
-                        <FormMessage className="text-red-400" />
-                      </FormItem>
-                    )} />
-                    <FormField control={form.control} name="phone" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white/70 uppercase tracking-widest text-xs">Phone Number</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Your Phone Number" className="bg-[#1a1a1a] border-white/10 rounded-none focus-visible:ring-primary focus-visible:border-primary text-white h-12" {...field} />
-                        </FormControl>
-                        <FormMessage className="text-red-400" />
-                      </FormItem>
-                    )} />
-                    <FormField control={form.control} name="date" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white/70 uppercase tracking-widest text-xs">Date</FormLabel>
-                        <FormControl>
-                          <Input type="date" className="bg-[#1a1a1a] border-white/10 rounded-none focus-visible:ring-primary focus-visible:border-primary text-white h-12 [color-scheme:dark]" {...field} />
-                        </FormControl>
-                        <FormMessage className="text-red-400" />
-                      </FormItem>
-                    )} />
-                    <FormField control={form.control} name="guests" render={({ field }) => (
-                      <FormItem className="md:col-span-2">
-                        <FormLabel className="text-white/70 uppercase tracking-widest text-xs">Number of Guests</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger className="bg-[#1a1a1a] border-white/10 rounded-none focus:ring-primary h-12 text-white">
-                              <SelectValue placeholder="Select guests" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent className="bg-[#1a1a1a] border-white/10 text-white rounded-none">
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
-                              <SelectItem key={num} value={num.toString()} className="focus:bg-primary focus:text-white cursor-pointer">
-                                {num} {num === 1 ? 'Guest' : 'Guests'}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage className="text-red-400" />
-                      </FormItem>
-                    )} />
+            <div className="bg-[#fdf8f3] rounded-3xl p-8 md:p-14 shadow-xl border border-orange-100">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-1 bg-primary rounded-full" />
+
+              {reservationSuccess ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="bg-orange-50 border border-primary/20 rounded-2xl p-10 text-center"
+                >
+                  <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-5">
+                    <Star size={28} className="text-white" fill="white" />
                   </div>
-                  <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white rounded-none h-14 text-lg tracking-widest uppercase mt-8 transition-colors">
-                    Reserve Now
-                  </Button>
-                </form>
-              </Form>
-            )}
+                  <h3 className="font-serif text-2xl text-gray-900 mb-3">Reservation Received</h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    Thank you for choosing Avora! Your reservation request has been received. We will contact you shortly to confirm your table.
+                  </p>
+                </motion.div>
+              ) : (
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {[
+                        { name: "name" as const, label: "Full Name", placeholder: "Your Full Name", type: "text" },
+                        { name: "email" as const, label: "Email Address", placeholder: "you@example.com", type: "email" },
+                        { name: "phone" as const, label: "Phone Number", placeholder: "+91 9876543210", type: "tel" },
+                        { name: "date" as const, label: "Preferred Date", placeholder: "", type: "date" },
+                      ].map(({ name, label, placeholder, type }) => (
+                        <FormField key={name} control={form.control} name={name} render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-gray-700 font-bold text-xs uppercase tracking-widest">{label}</FormLabel>
+                            <FormControl>
+                              <Input
+                                type={type}
+                                placeholder={placeholder}
+                                className="bg-white border-gray-200 rounded-xl h-12 focus-visible:ring-primary focus-visible:border-primary text-gray-900"
+                                data-testid={`input-${name}`}
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )} />
+                      ))}
+
+                      <FormField control={form.control} name="guests" render={({ field }) => (
+                        <FormItem className="md:col-span-2">
+                          <FormLabel className="text-gray-700 font-bold text-xs uppercase tracking-widest">Number of Guests</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger className="bg-white border-gray-200 rounded-xl h-12 focus:ring-primary text-gray-900" data-testid="select-guests">
+                                <SelectValue placeholder="Select number of guests" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent className="rounded-xl">
+                              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
+                                <SelectItem key={num} value={num.toString()}>
+                                  {num} {num === 1 ? "Guest" : "Guests"}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )} />
+                    </div>
+
+                    <Button
+                      type="submit"
+                      data-testid="button-reserve"
+                      className="w-full bg-primary hover:bg-primary/90 text-white rounded-full h-14 text-base tracking-widest uppercase font-bold mt-4 shadow-lg shadow-orange-200 transition-all hover:scale-[1.02]"
+                    >
+                      Reserve Now
+                    </Button>
+                  </form>
+                </Form>
+              )}
+            </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Reviews */}
-      <section className="py-24 bg-[#0f0f0f] px-6">
+      {/* ── REVIEWS ── */}
+      <section className="py-28 px-6 bg-[#fdf8f3]">
         <div className="container mx-auto">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-            <h4 className="text-primary tracking-widest uppercase text-sm mb-4">Testimonials</h4>
-            <h2 className="font-serif text-4xl md:text-5xl">What Our Guests Say</h2>
+            <p className="section-label mb-4">Testimonials</p>
+            <h2 className="font-serif text-4xl md:text-5xl text-gray-900">What Our Guests Say</h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {REVIEWS.map((review, i) => (
-              <motion.div 
+          <motion.div
+            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}
+            className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto"
+          >
+            {REVIEWS.map((review) => (
+              <motion.div
                 key={review.id}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { delay: i * 0.1 } } }}
-                className="bg-[#151515] p-8 border border-white/5"
+                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+                className="bg-white rounded-3xl p-8 shadow-md hover:shadow-xl transition-shadow duration-500 border border-orange-50"
               >
-                <div className="flex gap-1 text-primary mb-6">
-                  {[...Array(5)].map((_, j) => <Star key={j} size={18} fill="currentColor" />)}
+                <div className="flex gap-1 text-primary mb-5">
+                  {[...Array(5)].map((_, j) => <Star key={j} size={16} fill="currentColor" />)}
                 </div>
-                <p className="text-white/80 font-serif text-xl italic leading-relaxed mb-6">"{review.text}"</p>
+                <p className="text-gray-700 font-serif text-xl italic leading-relaxed mb-6">"{review.text}"</p>
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-serif">
+                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-serif text-xl font-bold">
                     {review.name.charAt(0)}
                   </div>
-                  <span className="font-medium tracking-wide">{review.name}</span>
+                  <div>
+                    <p className="font-bold text-gray-900">{review.name}</p>
+                    <p className="text-xs text-gray-400 tracking-wider">{review.location}</p>
+                  </div>
                 </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── CONTACT ── */}
+      <section id="contact" className="py-28 px-6 bg-white">
+        <div className="container mx-auto">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
+            <p className="section-label mb-4">Get In Touch</p>
+            <h2 className="font-serif text-4xl md:text-5xl text-gray-900">Contact Us</h2>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {[
+              { icon: <MapPin size={24} />, title: "Location", lines: ["Visakhapatnam", "Andhra Pradesh"] },
+              { icon: <Phone size={24} />, title: "Phone", lines: ["+91 9876543210"] },
+              { icon: <Mail size={24} />, title: "Email", lines: ["contact@avora.com"] },
+            ].map((item, i) => (
+              <motion.div
+                key={i}
+                initial="hidden" whileInView="visible" viewport={{ once: true }}
+                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { delay: i * 0.1 } } }}
+                className="flex flex-col items-center text-center bg-[#fdf8f3] rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow border border-orange-50"
+              >
+                <div className="w-14 h-14 bg-primary rounded-full flex items-center justify-center text-white mb-5 shadow-lg shadow-orange-200">
+                  {item.icon}
+                </div>
+                <h4 className="font-serif text-xl mb-3 text-gray-900">{item.title}</h4>
+                {item.lines.map((line, j) => (
+                  <p key={j} className="text-gray-500 leading-relaxed">{line}</p>
+                ))}
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Contact & Footer */}
-      <section id="contact" className="pt-24 border-t border-white/10 relative overflow-hidden">
-        <div className="container mx-auto px-6 mb-20">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left max-w-5xl mx-auto">
-            <div className="flex flex-col items-center md:items-start">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6">
-                <MapPin size={24} />
-              </div>
-              <h4 className="font-serif text-xl mb-3">Location</h4>
-              <p className="text-white/60 leading-relaxed">123 Beach Road<br/>Visakhapatnam, Andhra Pradesh<br/>530003</p>
-            </div>
-            <div className="flex flex-col items-center md:items-start">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6">
-                <Phone size={24} />
-              </div>
-              <h4 className="font-serif text-xl mb-3">Reservations</h4>
-              <p className="text-white/60 leading-relaxed">+91 9876543210<br/>+91 9876543211</p>
-            </div>
-            <div className="flex flex-col items-center md:items-start">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6">
-                <Mail size={24} />
-              </div>
-              <h4 className="font-serif text-xl mb-3">Inquiries</h4>
-              <p className="text-white/60 leading-relaxed">contact@avora.com<br/>events@avora.com</p>
-            </div>
+      {/* ── FOOTER ── */}
+      <footer className="bg-gray-950 py-14 px-6">
+        <div className="container mx-auto flex flex-col items-center gap-7">
+          <img
+            src={logoSrc}
+            alt="Avora Restaurant"
+            className="h-20"
+          />
+          <div className="flex gap-8">
+            {navLinks.map((item) => (
+              <button
+                key={item}
+                onClick={() => scrollToSection(item.toLowerCase())}
+                className="text-white/40 hover:text-primary text-xs uppercase tracking-widest font-bold transition-colors"
+              >
+                {item}
+              </button>
+            ))}
           </div>
+          <div className="flex gap-6">
+            <a href="#" aria-label="Instagram" className="text-white/40 hover:text-primary transition-colors"><FaInstagram size={22} /></a>
+            <a href="#" aria-label="Facebook" className="text-white/40 hover:text-primary transition-colors"><FaFacebook size={22} /></a>
+            <a href="#" aria-label="Twitter" className="text-white/40 hover:text-primary transition-colors"><FaTwitter size={22} /></a>
+          </div>
+          <div className="w-24 h-px bg-white/10" />
+          <p className="text-white/30 text-xs tracking-widest uppercase">© 2026 Avora Restaurant. All Rights Reserved.</p>
         </div>
-
-        <footer className="bg-[#050505] py-12 px-6">
-          <div className="container mx-auto flex flex-col items-center">
-            <h2 className="font-serif text-4xl text-primary font-bold tracking-widest mb-8">AVORA</h2>
-            <div className="flex gap-6 mb-8 text-white/50">
-              <a href="#" className="hover:text-primary transition-colors"><FaInstagram size={24} /></a>
-              <a href="#" className="hover:text-primary transition-colors"><FaFacebook size={24} /></a>
-              <a href="#" className="hover:text-primary transition-colors"><FaTwitter size={24} /></a>
-            </div>
-            <p className="text-white/40 text-sm tracking-wider uppercase">© 2026 Avora Restaurant. All Rights Reserved.</p>
-          </div>
-        </footer>
-      </section>
+      </footer>
     </div>
   );
 }
