@@ -110,13 +110,13 @@ const SWEETS = [
     id: 16, name: "Kheer", price: "₹139", caption: "Royal Rice Pudding",
     desc: "Royal rice pudding slow-cooked for hours with full-cream milk, cardamom, and a medley of dry fruits. Grandmother's recipe, elevated.",
     ingredients: "Basmati rice, Full-cream milk, Sugar, Cardamom, Almonds, Cashews, Raisins",
-    img: "/images/sweet-rasmalai.png", tag: "Heritage"
+    img: "/images/sweet-kheer.png", tag: "Heritage"
   },
   {
     id: 17, name: "Jalebi", price: "₹129", caption: "Crispy Saffron Spirals",
     desc: "Crispy spiral sweets soaked in warm saffron syrup, served hot and dripping. The aroma alone draws a crowd.",
     ingredients: "Maida, Fermented batter, Sugar syrup, Saffron, Ghee",
-    img: "/images/sweet-gulab.png", tag: "Served Hot"
+    img: "/images/sweet-jalebi.png", tag: "Served Hot"
   },
 ];
 

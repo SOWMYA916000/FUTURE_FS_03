@@ -90,3 +90,15 @@ id = "8Z0BrgW_Eat5mWKw8Yn7A"
 uri = "file://artifacts/avora/public/images/dish-palak.png"
 type = "image"
 title = "generated_image"
+
+[[generated]]
+id = "nqIpFnW6duyyMXZZMoBwZ"
+uri = "file://artifacts/avora/public/images/sweet-jalebi.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "3PV8y7_aMEODgdTeD5YA1"
+uri = "file://artifacts/avora/public/images/sweet-kheer.png"
+type = "image"
+title = "generated_image"
