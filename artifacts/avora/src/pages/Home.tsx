@@ -436,10 +436,6 @@ export default function Home() {
                   alt="Avora culinary experience"
                   className="relative z-10 w-full h-[480px] object-cover rounded-3xl shadow-2xl"
                 />
-                <div className="absolute -bottom-6 -right-6 z-20 bg-primary text-white rounded-2xl p-5 shadow-xl">
-                  <p className="font-serif text-3xl font-bold leading-none">10+</p>
-                  <p className="text-xs tracking-widest uppercase mt-1 font-bold">Years of Excellence</p>
-                </div>
               </div>
             </motion.div>
 
