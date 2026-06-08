@@ -50,12 +50,6 @@ const DISHES = [
     img: "/images/dish-thali.png", tag: "Best Value"
   },
   {
-    id: 7, name: "Butter Chicken", price: "₹379", caption: "Velvety Tomato Cream",
-    desc: "Velvety tomato-cream curry with tender chicken pieces and aromatic fenugreek. India's most beloved dish, perfected at Avora.",
-    ingredients: "Chicken, Tomatoes, Butter, Heavy cream, Fenugreek, Kasuri methi",
-    img: "/images/dish-butter.png", tag: "Crowd Favourite"
-  },
-  {
     id: 8, name: "Goan Fish Curry", price: "₹429", caption: "Coconut Coast Style",
     desc: "Goan-style coconut fish curry with kokum and coastal spices. A symphony of tang, coconut cream, and fresh ocean fish.",
     ingredients: "Fresh fish, Coconut milk, Kokum, Coriander, Red chilies, Coastal spices",
@@ -66,24 +60,6 @@ const DISHES = [
     desc: "Slow-braised Kashmiri lamb in a deep-red aromatic sauce of whole spices and dried chilies. 4 hours of slow cooking in every bite.",
     ingredients: "Bone-in lamb, Kashmiri chilies, Yogurt, Cardamom, Cloves, Bay leaf",
     img: "/images/dish-lamb.png", tag: "Premium"
-  },
-  {
-    id: 10, name: "Chicken 65", price: "₹299", caption: "Andhra Street Glory",
-    desc: "Spicy deep-fried chicken with curry leaves, ginger and green chilies — Andhra style. Crispy, punchy, and impossible to stop eating.",
-    ingredients: "Chicken, Curry leaves, Ginger, Green chilies, Corn flour, Egg, Spices",
-    img: "/images/dish-tandoori.png", tag: "Spicy"
-  },
-  {
-    id: 11, name: "Palak Paneer", price: "₹279", caption: "Emerald Garden Curry",
-    desc: "Creamy spinach gravy with fresh cottage cheese cubes and a hint of garlic. Vibrant, nutritious, and deeply comforting.",
-    ingredients: "Fresh spinach, Paneer, Cream, Garlic, Ginger, Garam masala",
-    img: "/images/dish-palak.png", tag: "Vegetarian"
-  },
-  {
-    id: 12, name: "Dal Makhani", price: "₹249", caption: "Overnight Slow Cooked",
-    desc: "Overnight slow-cooked black lentils with generous cream and butter. Rich, velvety, and deeply satisfying — a timeless classic.",
-    ingredients: "Black lentils, Kidney beans, Butter, Heavy cream, Tomatoes, Spices",
-    img: "/images/dish-thali.png", tag: "Comfort"
   },
 ];
 
@@ -117,6 +93,12 @@ const SWEETS = [
     desc: "Crispy spiral sweets soaked in warm saffron syrup, served hot and dripping. The aroma alone draws a crowd.",
     ingredients: "Maida, Fermented batter, Sugar syrup, Saffron, Ghee",
     img: "/images/sweet-jalebi.png", tag: "Served Hot"
+  },
+  {
+    id: 18, name: "Avora Special Dry Fruit Ice Cream", price: "₹249", caption: "House Signature Dessert",
+    desc: "Our crown jewel dessert — rich premium ice cream generously studded with saffron-soaked cashews, pistachios, almonds, and raisins. Finished with edible gold leaf. A regal finale to every Avora meal.",
+    ingredients: "Premium cream base, Cashews, Pistachios, Almonds, Raisins, Saffron, Cardamom, Edible gold leaf",
+    img: "/images/sweet-icecream.png", tag: "House Special"
   },
 ];
 
@@ -172,31 +154,34 @@ function DishCard({ item, onClick, testPrefix }: { item: Dish; onClick: () => vo
   return (
     <motion.div
       variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0 } }}
-      className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-500 card-glow"
+      className="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-orange-100 hover:border-orange-300 shadow-sm hover:shadow-lg transition-all duration-400"
       onClick={onClick}
       data-testid={`card-${testPrefix}-${item.id}`}
     >
-      <div className="relative h-56 overflow-hidden">
+      {/* Compact image strip */}
+      <div className="relative h-40 overflow-hidden bg-orange-50">
         <img
           src={item.img}
           alt={item.name}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          className="w-full h-full object-cover transition-transform duration-600 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-        <span className={`absolute top-4 left-4 text-xs font-bold px-3 py-1 rounded-full ${TAG_COLORS[item.tag] ?? "bg-orange-500 text-white"}`}>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+        <span className={`absolute top-3 right-3 text-[10px] font-bold px-2.5 py-0.5 rounded-full tracking-wide ${TAG_COLORS[item.tag] ?? "bg-orange-500 text-white"}`}>
           {item.tag}
         </span>
       </div>
-      <div className="p-5">
-        <p className="text-xs text-primary font-bold tracking-widest uppercase mb-1">{item.caption}</p>
-        <div className="flex justify-between items-start mb-2">
-          <h3 className="font-serif text-lg leading-snug text-gray-900 group-hover:text-primary transition-colors duration-300 flex-1 pr-2">
+
+      {/* Card body — classic menu style */}
+      <div className="p-4 border-t border-dashed border-orange-100">
+        <p className="text-[10px] text-primary font-bold tracking-[0.2em] uppercase mb-1 opacity-80">{item.caption}</p>
+        <div className="flex justify-between items-baseline gap-2 mb-2">
+          <h3 className="font-serif text-base leading-snug text-gray-900 group-hover:text-primary transition-colors duration-300">
             {item.name}
           </h3>
-          <span className="text-primary font-bold text-lg whitespace-nowrap">{item.price}</span>
+          <span className="text-primary font-bold text-sm whitespace-nowrap shrink-0">{item.price}</span>
         </div>
-        <p className="text-gray-500 text-sm line-clamp-2 leading-relaxed">{item.desc}</p>
-        <div className="mt-4 flex items-center gap-2 text-primary text-xs font-bold tracking-wide">
+        <p className="text-gray-400 text-xs line-clamp-2 leading-relaxed">{item.desc}</p>
+        <div className="mt-3 pt-3 border-t border-orange-50 flex items-center gap-1.5 text-primary text-[10px] font-bold tracking-widest uppercase">
           <span>View Details</span>
           <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
         </div>
