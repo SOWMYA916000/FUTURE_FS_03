@@ -434,7 +434,7 @@ export default function Home() {
                 <img
                   src="/images/about.png"
                   alt="Avora culinary experience"
-                  className="relative z-10 w-full h-[480px] object-cover rounded-3xl shadow-2xl"
+                  className="relative z-10 w-full h-[560px] object-cover rounded-3xl shadow-2xl"
                 />
               </div>
             </motion.div>
