@@ -297,29 +297,40 @@ export default function Home() {
 
       {/* ── HERO ── */}
       <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white pt-20">
-        {/* Decorative background elements */}
+        {/* Rich decorative background */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full bg-orange-50 opacity-80" />
-          <div className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full bg-orange-50 opacity-60" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full border border-orange-100 opacity-40" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-orange-100 opacity-30" />
+          {/* Gradient base */}
+          <div className="absolute inset-0 bg-gradient-to-br from-orange-50/70 via-white to-amber-50/40" />
+          {/* Large ambient blobs */}
+          <div className="absolute -top-40 -right-40 w-[700px] h-[700px] rounded-full bg-gradient-to-br from-orange-100 to-orange-50 opacity-70" />
+          <div className="absolute -bottom-60 -left-60 w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-amber-100 to-orange-50 opacity-50" />
+          {/* Concentric rings */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full border-2 border-orange-100/60" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full border border-orange-200/40" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full border border-orange-100/50" />
+          {/* Floating accent dots */}
+          <div className="absolute top-1/4 left-1/5 w-3 h-3 rounded-full bg-orange-300/40" />
+          <div className="absolute top-1/3 right-1/4 w-2 h-2 rounded-full bg-amber-400/30" />
+          <div className="absolute bottom-1/3 left-1/3 w-2 h-2 rounded-full bg-orange-300/30" />
+          <div className="absolute bottom-1/4 right-1/5 w-4 h-4 rounded-full bg-orange-200/40" />
         </div>
 
         <div className="relative z-10 text-center px-6 max-w-5xl mx-auto py-20">
-          {/* Logo — highlighted centrepiece */}
+          {/* Logo — larger hero centrepiece */}
           <motion.div
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
             className="mb-10 relative inline-block"
           >
-            {/* Glow ring behind logo */}
-            <div className="absolute inset-0 -m-8 rounded-full bg-gradient-radial from-orange-200/60 via-orange-100/20 to-transparent blur-2xl" />
-            <div className="absolute inset-0 -m-4 rounded-full bg-orange-50/80 blur-xl" />
+            {/* Multi-layer glow behind logo */}
+            <div className="absolute inset-0 -m-16 rounded-full bg-gradient-to-r from-orange-200/50 via-amber-100/30 to-orange-200/50 blur-3xl" />
+            <div className="absolute inset-0 -m-8 rounded-full bg-orange-100/60 blur-2xl" />
+            <div className="absolute inset-0 -m-3 rounded-full bg-orange-50 blur-lg" />
             <img
               src={logoSrc}
               alt="Avora Restaurant"
-              className="relative h-52 md:h-64 lg:h-72 mx-auto drop-shadow-[0_8px_30px_rgba(255,122,0,0.25)]"
+              className="relative h-72 md:h-88 lg:h-[22rem] mx-auto drop-shadow-[0_12px_40px_rgba(255,122,0,0.35)]"
             />
           </motion.div>
 
@@ -464,12 +475,25 @@ export default function Home() {
       </section>
 
       {/* ── SIGNATURE DISHES ── */}
-      <section id="menu" className="py-28 px-6 bg-[#fdf8f3]">
-        <div className="container mx-auto">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-            <p className="section-label mb-4">Culinary Excellence</p>
-            <h2 className="font-serif text-4xl md:text-5xl text-gray-900 mb-4">Our Signature Dishes</h2>
-            <p className="text-gray-500 max-w-xl mx-auto">
+      <section id="menu" className="py-24 px-6 bg-[#fdf8f3] relative overflow-hidden">
+        {/* Decorative corner accent */}
+        <div className="absolute top-0 left-0 w-64 h-64 bg-gradient-to-br from-orange-100/50 to-transparent rounded-br-full pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-48 h-48 bg-gradient-to-tl from-amber-100/40 to-transparent rounded-tl-full pointer-events-none" />
+        <div className="container mx-auto relative z-10">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-12">
+            <p className="section-label mb-3">Culinary Excellence</p>
+            <h2 className="font-serif text-4xl md:text-5xl text-gray-900 mb-3">Our Signature Dishes</h2>
+            {/* Ornamental divider */}
+            <div className="flex items-center justify-center gap-3 my-4">
+              <div className="h-px w-12 bg-gradient-to-r from-transparent to-primary/50" />
+              <div className="flex gap-1.5">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
+                <div className="w-2 h-2 rounded-full bg-primary" />
+                <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
+              </div>
+              <div className="h-px w-12 bg-gradient-to-l from-transparent to-primary/50" />
+            </div>
+            <p className="text-gray-500 max-w-xl mx-auto text-sm">
               Every dish is a journey through India's most celebrated kitchens — slow-cooked, handcrafted, and presented with quiet luxury.
             </p>
           </motion.div>
@@ -477,7 +501,7 @@ export default function Home() {
           <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true }}
             variants={stagger}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
           >
             {DISHES.map((dish) => (
               <DishCard key={dish.id} item={dish} onClick={() => setSelectedDish(dish)} testPrefix="dish" />
@@ -486,13 +510,26 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Section divider */}
+      <div className="h-px bg-gradient-to-r from-transparent via-orange-200 to-transparent" />
+
       {/* ── SWEET DELIGHTS ── */}
-      <section className="py-28 px-6 bg-white">
-        <div className="container mx-auto">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-            <p className="section-label mb-4">The Perfect Finish</p>
-            <h2 className="font-serif text-4xl md:text-5xl text-gray-900 mb-4">Sweet Delights</h2>
-            <p className="text-gray-500 max-w-xl mx-auto">
+      <section className="py-24 px-6 bg-white relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-bl from-amber-50/60 to-transparent rounded-bl-full pointer-events-none" />
+        <div className="container mx-auto relative z-10">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-12">
+            <p className="section-label mb-3">The Perfect Finish</p>
+            <h2 className="font-serif text-4xl md:text-5xl text-gray-900 mb-3">Sweet Delights</h2>
+            <div className="flex items-center justify-center gap-3 my-4">
+              <div className="h-px w-12 bg-gradient-to-r from-transparent to-primary/50" />
+              <div className="flex gap-1.5">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
+                <div className="w-2 h-2 rounded-full bg-primary" />
+                <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
+              </div>
+              <div className="h-px w-12 bg-gradient-to-l from-transparent to-primary/50" />
+            </div>
+            <p className="text-gray-500 max-w-xl mx-auto text-sm">
               End your meal on a note of pure bliss. Our desserts are crafted to linger on your palate long after the last spoonful.
             </p>
           </motion.div>
@@ -500,7 +537,7 @@ export default function Home() {
           <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true }}
             variants={stagger}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4"
           >
             {SWEETS.map((sweet) => (
               <DishCard key={sweet.id} item={sweet} onClick={() => setSelectedDish(sweet)} testPrefix="sweet" />
